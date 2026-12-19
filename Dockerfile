@@ -19,6 +19,7 @@ RUN pip install --no-cache-dir --user -r requirements.txt
 # now copy your application code and the pre-built vector DB
 COPY --chown=user src/ ./src/
 COPY --chown=user data/chroma/ ./data/chroma/
+COPY --chown=user data/papers.json ./data/papers.json
 
 # HF Spaces expects the app on port 7860
 EXPOSE 7860

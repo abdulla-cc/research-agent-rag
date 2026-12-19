@@ -1,0 +1,168 @@
+/* White paper on a cool grey desk, blue-black ink, one highlighter.
+   --marker is reserved for citations and the text they point to. */
+:root {
+  --paper: #ffffff;
+  --desk: #e8edf0;
+  --ink: #1b2733;
+  --graphite: #52606c;
+  --line: #c9d2d9;
+  --control: #7d8b97;
+  --marker: #ffe04a;
+  --marker-ink: #1b2733;
+  --alert: #a3261b;
+  --serif: "STIX Two Text", Cambria, Georgia, serif;
+  --sans: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --paper: #1a232d;
+  --desk: #131a22;
+  --ink: #e4e9ed;
+  --graphite: #a3b0bb;
+  --line: #35424f;
+  --control: #75848f;
+  --marker: #e3c33a;
+  --alert: #ff9a8d;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 400 1rem/1.5 var(--sans); }
+h1, h2, h3, p, ul, ol, fieldset { margin: 0; padding: 0; border: 0; }
+a { color: inherit; text-underline-offset: .2em; }
+button, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(22rem, 34vw, 32rem); min-height: 100vh; }
+.sheet { background: var(--paper); padding: 1.5rem clamp(1.25rem, 5vw, 5rem) 6rem; }
+.sheet > * { max-width: 42rem; margin-inline: auto; }
+
+.masthead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; margin-bottom: clamp(2rem, 9vh, 6rem); }
+.wordmark { font-weight: 600; }
+.masthead nav { display: flex; gap: 1.25rem; }
+.link { background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--control); }
+.link:hover, a:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+
+/* ---------- question ---------- */
+.asked .masthead { margin-bottom: 2rem; }
+.asked h1 { font-size: 1.35rem; letter-spacing: 0; margin-bottom: .75rem; color: var(--graphite); }
+h1 { font: 400 clamp(2rem, 4.4vw, 3.1rem)/1.08 var(--serif); letter-spacing: -.015em; text-wrap: balance; margin-bottom: 1.75rem; }
+.field { border-bottom: 2px solid var(--ink); }
+textarea {
+  display: block; width: 100%; resize: none; overflow: hidden; background: none; border: 0;
+  padding: .4rem 0 .6rem; font: 400 1.4rem/1.35 var(--serif);
+}
+textarea:focus { outline: none; }
+.field:focus-within { box-shadow: 0 2px 0 var(--ink); }
+textarea::placeholder { color: var(--graphite); opacity: 1; }
+.controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+fieldset { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; min-width: 0; }
+fieldset label { display: flex; gap: .5rem; padding: .35rem 0; font-size: .9rem; color: var(--graphite); cursor: pointer; }
+fieldset b { font-weight: 600; color: var(--ink); }
+input[type="radio"] { accent-color: var(--ink); margin: 0; width: 1rem; height: 1rem; align-self: center; flex: none; }
+.primary { background: var(--ink); color: var(--paper); border: 0; border-radius: 3px; padding: .7rem 1.5rem; font-weight: 600; min-height: 2.75rem; flex: none; }
+.primary:hover { background: color-mix(in srgb, var(--ink) 85%, var(--paper)); }
+.error { color: var(--alert); margin-top: 1rem; max-width: 60ch; }
+.error:empty { display: none; }
+
+#examples { margin-top: 2.5rem; color: var(--graphite); }
+#examples ul { list-style: none; margin-top: .25rem; }
+#examples .link { color: var(--ink); font: 400 1.1rem/1.4 var(--serif); padding: .4rem 0; }
+
+/* ---------- progress and search trace ---------- */
+.stages { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: 2.5rem; font-size: .9rem; color: var(--graphite); }
+.stages [aria-current] { color: var(--ink); font-weight: 600; }
+.stages [aria-current]::after { content: ""; display: block; height: 2px; background: var(--ink); transform-origin: left; animation: working 1.6s ease-in-out infinite alternate; }
+.stages .done { text-decoration: line-through; text-decoration-color: var(--control); }
+@keyframes working { from { transform: scaleX(.08); } to { transform: scaleX(1); } }
+
+#trace { margin-top: 2.5rem; font-size: .9rem; }
+#trace h2 { font-size: .9rem; font-weight: 600; }
+#trace ol { padding-left: 1.2rem; color: var(--graphite); }
+#trace li { margin-top: .4rem; }
+#trace .found { margin-left: .4rem; white-space: nowrap; }
+
+/* ---------- answer ---------- */
+#answer { margin-top: 2.5rem; font: 400 1.2rem/1.6 var(--serif); overflow-wrap: break-word; }
+#answer > * + * { margin-top: 1em; }
+#answer h3 { font: 600 1.25rem/1.3 var(--serif); margin-top: 1.5em; }
+#answer ul, #answer ol { padding-left: 1.3em; }
+#answer li + li, #answer li > ul, #answer li > ol { margin-top: .35em; }
+#answer code { font-size: .88em; }
+#answer pre { overflow-x: auto; background: var(--desk); padding: 1rem; }
+#answer blockquote { margin-inline: 1.5em; font-style: italic; }
+.table-scroll { overflow-x: auto; }
+#answer table { border-collapse: collapse; width: 100%; font-size: 1.02rem; line-height: 1.45; }
+#answer th, #answer td { text-align: left; vertical-align: top; padding: .55rem 1rem .55rem 0; border-bottom: 1px solid var(--line); min-width: 8rem; }
+#answer th { font-weight: 600; border-bottom: 2px solid var(--ink); }
+
+.cite, .number { font: 600 .8rem/1 var(--sans); font-variant-numeric: tabular-nums; border: 0; border-radius: 2px; min-width: 1.5rem; padding: .3rem .35rem; text-align: center; }
+.cite { background: var(--marker); color: var(--marker-ink); margin: 0 .15em; vertical-align: .12em; position: relative; }
+.cite::after { content: ""; position: absolute; inset: -.35rem -.1rem; }   /* larger touch target */
+.cite:hover, .cite[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.cite.missing { background: none; color: var(--alert); text-decoration: line-through; display: inline-block; }
+.number { background: none; color: var(--graphite); box-shadow: inset 0 0 0 1px var(--control); display: inline-block; }
+.number.cited { background: var(--marker); color: var(--marker-ink); box-shadow: none; }
+
+#verdict { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .95rem; color: var(--graphite); }
+#verdict b { color: var(--ink); font-weight: 600; }
+#verdict.unsupported b { color: var(--alert); }
+
+/* ---------- evidence ---------- */
+aside { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 1.5rem clamp(1rem, 2vw, 2rem) 3rem; overscroll-behavior: contain; scrollbar-width: thin; }
+.evidence-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1.25rem; }
+.evidence-head h2 { font-size: 1rem; font-weight: 600; }
+.evidence-head h2:focus { outline: none; }
+#close-evidence, #open-evidence, .scrim { display: none; }
+
+.corpus { list-style: none; font: 400 1rem/1.35 var(--serif); }
+.corpus li { padding: .55rem 0; }
+.corpus a { text-decoration-color: transparent; }
+.corpus a:hover { text-decoration-color: currentColor; }
+.byline { display: block; font: 400 .82rem/1.5 var(--sans); color: var(--graphite); }
+
+.paper { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: 0 .9rem; background: var(--paper); padding: 1.1rem 1.1rem 1.1rem .6rem; min-height: 11rem; }
+.paper + .paper { margin-top: .75rem; }
+.paper ul { list-style: none; }
+/* the stamp arXiv prints up the left margin of every PDF */
+.stamp { writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; text-align: right; font: 400 .95rem/1 var(--serif); color: var(--graphite); text-decoration: none; white-space: nowrap; }
+.stamp:hover { color: var(--ink); text-decoration: underline; }
+.paper h3 { font: 600 1.05rem/1.3 var(--serif); }
+.passage { margin-top: .9rem; }
+.passage:focus { outline: none; }
+.passage.active .number { box-shadow: 0 0 0 2px var(--ink); }
+.passage-text { margin-top: .4rem; font: 400 1rem/1.5 var(--serif); overflow-wrap: break-word; }
+.passage-text.clamped { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.passage .link { font-size: .85rem; padding: .35rem 0; }
+.passage mark { background: linear-gradient(var(--marker), var(--marker)) no-repeat; background-size: 100% 100%; color: var(--marker-ink); padding: .05em 0; animation: highlight .45s ease-out; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@keyframes highlight { from { background-size: 0 100%; color: var(--ink); } }
+.hint { font-size: .82rem; color: var(--graphite); margin-top: .4rem; }
+.uncited-title { font-size: .9rem; font-weight: 600; margin: 1.75rem 0 .75rem; }
+
+/* ---------- one column: evidence becomes a bottom sheet ---------- */
+@media (max-width: 960px) {
+  .layout { display: block; }
+  .sheet { min-height: 100vh; padding-bottom: 7rem; }
+  .masthead { margin-bottom: 2.5rem; }
+  .controls { align-items: flex-end; }
+  fieldset { flex-direction: column; }
+  aside {
+    position: fixed; inset: auto 0 0; z-index: 2; height: 82vh; height: 82dvh; background: var(--desk);
+    border-radius: 14px 14px 0 0; padding-top: 0; visibility: hidden; transform: translateY(100%);
+    transition: transform .25s ease-out, visibility 0s .25s;
+  }
+  .evidence-open aside { visibility: visible; transform: none; transition: transform .25s ease-out; }
+  .evidence-open { overflow: hidden; }
+  .evidence-head { position: sticky; top: 0; z-index: 1; background: var(--desk); padding: 1rem 0 .75rem; margin-bottom: .25rem; }
+  #close-evidence { display: block; padding: .35rem 0 .35rem 1rem; }
+  #open-evidence { display: block; position: fixed; right: 1.25rem; bottom: 1.25rem; box-shadow: 0 0 0 3px var(--paper); }
+  .scrim { display: block; position: fixed; inset: 0; z-index: 1; background: rgb(10 16 22 / .5); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .evidence-open .scrim { opacity: 1; pointer-events: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::after { animation: none !important; transition: none !important; }
+}

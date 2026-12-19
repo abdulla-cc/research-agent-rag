@@ -1,0 +1,670 @@
+[
+ {
+  "id": "http://arxiv.org/abs/2506.06962v3",
+  "title": "AR-RAG: Autoregressive Retrieval Augmentation for Image Generation",
+  "authors": [
+   "Jingyuan Qi",
+   "Zhiyang Xu",
+   "Qifan Wang",
+   "Lifu Huang"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2504.13684v1",
+  "title": "Intelligent Interaction Strategies for Context-Aware Cognitive Augmentation",
+  "authors": [
+   "Xiangrong",
+   "Zhu",
+   "Yuan Xu",
+   "Tianjian Liu",
+   "Jingwei Sun",
+   "Yu Zhang",
+   "Xin Tong"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2504.17204v1",
+  "title": "Factually: Exploring Wearable Fact-Checking for Augmented Truth Discernment",
+  "authors": [
+   "Chitralekha Gupta",
+   "Hanjun Wu",
+   "Praveen Sasikumar",
+   "Shreyas Sridhar",
+   "Priambudi Bagaskara",
+   "Suranga Nanayakkara"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2504.14689v1",
+  "title": "Designing AI Systems that Augment Human Performed vs. Demonstrated Critical Thinking",
+  "authors": [
+   "Katelyn Xiaoying Mei",
+   "Nic Weber"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2411.18583v1",
+  "title": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation",
+  "authors": [
+   "Nurshat Fateh Ali",
+   "Md. Mahdi Mohtasim",
+   "Shakil Mosharrof",
+   "T. Gopi Krishna"
+  ],
+  "year": 2024
+ },
+ {
+  "id": "http://arxiv.org/abs/2605.12335v1",
+  "title": "EHR-RAGp: Retrieval-Augmented Prototype-Guided Foundation Model for Electronic Health Records",
+  "authors": [
+   "Saeed Shurrab",
+   "Mariam Al-Omari",
+   "Dana El Samad",
+   "Farah E. Shamout"
+  ],
+  "year": 2026
+ },
+ {
+  "id": "http://arxiv.org/abs/2402.12317v2",
+  "title": "EVOR: Evolving Retrieval for Code Generation",
+  "authors": [
+   "Hongjin Su",
+   "Shuyang Jiang",
+   "Yuhang Lai",
+   "Haoyuan Wu",
+   "Boao Shi",
+   "Che Liu",
+   "Qian Liu",
+   "Tao Yu"
+  ],
+  "year": 2024
+ },
+ {
+  "id": "http://arxiv.org/abs/2502.00306v2",
+  "title": "Riddle Me This! Stealthy Membership Inference for Retrieval-Augmented Generation",
+  "authors": [
+   "Ali Naseh",
+   "Yuefeng Peng",
+   "Anshuman Suri",
+   "Harsh Chaudhari",
+   "Alina Oprea",
+   "Amir Houmansadr"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2309.15217v2",
+  "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+  "authors": [
+   "Shahul Es",
+   "Jithin James",
+   "Luis Espinosa-Anke",
+   "Steven Schockaert"
+  ],
+  "year": 2023
+ },
+ {
+  "id": "http://arxiv.org/abs/2507.23334v2",
+  "title": "MUST-RAG: MUSical Text Question Answering with Retrieval Augmented Generation",
+  "authors": [
+   "Daeyong Kwon",
+   "SeungHeon Doh",
+   "Juhan Nam"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2601.05264v1",
+  "title": "Engineering the RAG Stack: A Comprehensive Review of the Architecture and Trust Frameworks for Retrieval-Augmented Generation Systems",
+  "authors": [
+   "Dean Wampler",
+   "Dave Nielson",
+   "Alireza Seddighi"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2510.22344v1",
+  "title": "FAIR-RAG: Faithful Adaptive Iterative Refinement for Retrieval-Augmented Generation",
+  "authors": [
+   "Mohammad Aghajani Asl",
+   "Majid Asgari-Bidhendi",
+   "Behrooz Minaei-Bidgoli"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2601.11863v1",
+  "title": "Utilizing Metadata for Better Retrieval-Augmented Generation",
+  "authors": [
+   "Raquib Bin Yousuf",
+   "Shengzhe Xu",
+   "Mandar Sharma",
+   "Andrew Neeser",
+   "Chris Latimer",
+   "Naren Ramakrishnan"
+  ],
+  "year": 2026
+ },
+ {
+  "id": "http://arxiv.org/abs/1811.08772v1",
+  "title": "Overcoming low-utility facets for complex answer retrieval",
+  "authors": [
+   "Sean MacAvaney",
+   "Andrew Yates",
+   "Arman Cohan",
+   "Luca Soldaini",
+   "Kai Hui",
+   "Nazli Goharian",
+   "Ophir Frieder"
+  ],
+  "year": 2018
+ },
+ {
+  "id": "http://arxiv.org/abs/2512.24268v1",
+  "title": "RAGPart & RAGMask: Retrieval-Stage Defenses Against Corpus Poisoning in Retrieval-Augmented Generation",
+  "authors": [
+   "Pankayaraj Pathmanathan",
+   "Michael-Andrei Panaitescu-Liess",
+   "Cho-Yu Jason Chiang",
+   "Furong Huang"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2504.05181v2",
+  "title": "Lightweight and Direct Document Relevance Optimization for Generative Information Retrieval",
+  "authors": [
+   "Kidist Amde Mekonnen",
+   "Yubao Tang",
+   "Maarten de Rijke"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2602.07525v1",
+  "title": "IGMiRAG: Intuition-Guided Retrieval-Augmented Generation with Adaptive Mining of In-Depth Memory",
+  "authors": [
+   "Xingliang Hou",
+   "Yuyan Liu",
+   "Qi Sun",
+   "haoxiu wang",
+   "Hao Hu",
+   "Shaoyi Du",
+   "Zhiqiang Tian"
+  ],
+  "year": 2026
+ },
+ {
+  "id": "http://arxiv.org/abs/2504.19754v1",
+  "title": "Reconstructing Context: Evaluating Advanced Chunking Strategies for Retrieval-Augmented Generation",
+  "authors": [
+   "Carlo Merola",
+   "Jaspinder Singh"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2411.00744v2",
+  "title": "CARROT: A Learned Cost-Constrained Retrieval Optimization System for RAG",
+  "authors": [
+   "Ziting Wang",
+   "Haitao Yuan",
+   "Wei Dong",
+   "Gao Cong",
+   "Feifei Li"
+  ],
+  "year": 2024
+ },
+ {
+  "id": "http://arxiv.org/abs/2604.23584v1",
+  "title": "Identity-Decoupled Anonymization for Visual Evidence in Multi-modal Retrieval-Augmented Generation",
+  "authors": [
+   "Zehua Cheng",
+   "Wei Dai",
+   "Jiahao Sun"
+  ],
+  "year": 2026
+ },
+ {
+  "id": "http://arxiv.org/abs/2404.07220v2",
+  "title": "Blended RAG: Improving RAG (Retriever-Augmented Generation) Accuracy with Semantic Search and Hybrid Query-Based Retrievers",
+  "authors": [
+   "Kunal Sawarkar",
+   "Abhilasha Mangal",
+   "Shivam Raj Solanki"
+  ],
+  "year": 2024
+ },
+ {
+  "id": "http://arxiv.org/abs/2606.28358v1",
+  "title": "How Do LLMs Cite? A Mechanistic Interpretation of Attribution in Retrieval-Augmented Generation",
+  "authors": [
+   "Ian van Dort",
+   "Maria Heuss"
+  ],
+  "year": 2026
+ },
+ {
+  "id": "http://arxiv.org/abs/2405.17706v1",
+  "title": "Video Enriched Retrieval Augmented Generation Using Aligned Video Captions",
+  "authors": [
+   "Kevin Dela Rosa"
+  ],
+  "year": 2024
+ },
+ {
+  "id": "http://arxiv.org/abs/2603.14541v1",
+  "title": "Expert Mind: A Retrieval-Augmented Architecture for Expert Knowledge Preservation in the Energy Sector",
+  "authors": [
+   "Diego Ezequiel Cervera"
+  ],
+  "year": 2026
+ },
+ {
+  "id": "http://arxiv.org/abs/2404.14464v1",
+  "title": "Tree of Reviews: A Tree-based Dynamic Iterative Retrieval Framework for Multi-hop Question Answering",
+  "authors": [
+   "Li Jiapeng",
+   "Liu Runze",
+   "Li Yabo",
+   "Zhou Tong",
+   "Li Mingling",
+   "Chen Xiang"
+  ],
+  "year": 2024
+ },
+ {
+  "id": "http://arxiv.org/abs/2503.16581v1",
+  "title": "Investigating Retrieval-Augmented Generation in Quranic Studies: A Study of 13 Open-Source Large Language Models",
+  "authors": [
+   "Zahra Khalila",
+   "Arbi Haza Nasution",
+   "Winda Monika",
+   "Aytug Onan",
+   "Yohei Murakami",
+   "Yasir Bin Ismail Radi",
+   "Noor Mohammad Osmani"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2207.03030v1",
+  "title": "Multi-Task Retrieval-Augmented Text Generation with Relevance Sampling",
+  "authors": [
+   "Sebastian Hofstätter",
+   "Jiecao Chen",
+   "Karthik Raman",
+   "Hamed Zamani"
+  ],
+  "year": 2022
+ },
+ {
+  "id": "http://arxiv.org/abs/2509.25716v1",
+  "title": "DeepCodeSeek: Real-Time API Retrieval for Context-Aware Code Generation",
+  "authors": [
+   "Esakkivel Esakkiraja",
+   "Denis Akhiyarov",
+   "Aditya Shanmugham",
+   "Chitra Ganapathy"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2604.23396v1",
+  "title": "Lost in Decoding? Reproducing and Stress-Testing the Look-Ahead Prior in Generative Retrieval",
+  "authors": [
+   "Kidist Amde Mekonnen",
+   "Yongkang Li",
+   "Yubao Tang",
+   "Simon Lupart",
+   "Maarten de Rijke"
+  ],
+  "year": 2026
+ },
+ {
+  "id": "http://arxiv.org/abs/2603.28554v3",
+  "title": "Hydra: Unifying Document Retrieval and Generation in a Single Vision-Language Model",
+  "authors": [
+   "Athos Georgiou"
+  ],
+  "year": 2026
+ },
+ {
+  "id": "http://arxiv.org/abs/2412.05838v1",
+  "title": "A Collaborative Multi-Agent Approach to Retrieval-Augmented Generation Across Diverse Data",
+  "authors": [
+   "Aniruddha Salve",
+   "Saba Attar",
+   "Mahesh Deshmukh",
+   "Sayali Shivpuje",
+   "Arnab Mitra Utsab"
+  ],
+  "year": 2024
+ },
+ {
+  "id": "http://arxiv.org/abs/2405.20245v1",
+  "title": "Retrieval Augmented Structured Generation: Business Document Information Extraction As Tool Use",
+  "authors": [
+   "Franz Louis Cesista",
+   "Rui Aguiar",
+   "Jason Kim",
+   "Paolo Acilo"
+  ],
+  "year": 2024
+ },
+ {
+  "id": "http://arxiv.org/abs/2504.16021v1",
+  "title": "Navigating the State of Cognitive Flow: Context-Aware AI Interventions for Effective Reasoning Support",
+  "authors": [
+   "Dinithi Dissanayake",
+   "Suranga Nanayakkara"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2508.14066v1",
+  "title": "Retrieval-Augmented Generation in Industry: An Interview Study on Use Cases, Requirements, Challenges, and Evaluation",
+  "authors": [
+   "Lorenz Brehme",
+   "Benedikt Dornauer",
+   "Thomas Ströhle",
+   "Maximilian Ehrhart",
+   "Ruth Breu"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2504.16883v1",
+  "title": "Enhancing Critical Thinking with AI: A Tailored Warning System for RAG Models",
+  "authors": [
+   "Xuyang Zhu",
+   "Sejoon Chang",
+   "Andrew Kuik"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2603.02888v1",
+  "title": "LLandMark: A Multi-Agent Framework for Landmark-Aware Multimodal Interactive Video Retrieval",
+  "authors": [
+   "Minh-Chi Phung",
+   "Thien-Bao Le",
+   "Cam-Tu Tran-Thi",
+   "Thu-Dieu Nguyen-Thi",
+   "Vu-Hung Dao"
+  ],
+  "year": 2026
+ },
+ {
+  "id": "http://arxiv.org/abs/2406.13249v2",
+  "title": "R^2AG: Incorporating Retrieval Information into Retrieval Augmented Generation",
+  "authors": [
+   "Fuda Ye",
+   "Shuangyin Li",
+   "Yongqi Zhang",
+   "Lei Chen"
+  ],
+  "year": 2024
+ },
+ {
+  "id": "http://arxiv.org/abs/2505.21439v1",
+  "title": "Towards Better Instruction Following Retrieval Models",
+  "authors": [
+   "Yuchen Zhuang",
+   "Aaron Trinh",
+   "Rushi Qiang",
+   "Haotian Sun",
+   "Chao Zhang",
+   "Hanjun Dai",
+   "Bo Dai"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2301.05508v1",
+  "title": "Do the Findings of Document and Passage Retrieval Generalize to the Retrieval of Responses for Dialogues?",
+  "authors": [
+   "Gustavo Penha",
+   "Claudia Hauff"
+  ],
+  "year": 2023
+ },
+ {
+  "id": "http://arxiv.org/abs/2504.09935v1",
+  "title": "Constrained Auto-Regressive Decoding Constrains Generative Retrieval",
+  "authors": [
+   "Shiguang Wu",
+   "Zhaochun Ren",
+   "Xin Xin",
+   "Jiyuan Yang",
+   "Mengqi Zhang",
+   "Zhumin Chen",
+   "Maarten de Rijke",
+   "Pengjie Ren"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2601.11722v1",
+  "title": "RAC: Retrieval-Augmented Clarification for Faithful Conversational Search",
+  "authors": [
+   "Ahmed Rayane Kebir",
+   "Vincent Guigue",
+   "Lynda Said Lhadj",
+   "Laure Soulier"
+  ],
+  "year": 2026
+ },
+ {
+  "id": "http://arxiv.org/abs/2510.23840v1",
+  "title": "Reality Distortion Room: A Study of User Locomotion Responses to Spatial Augmented Reality Effects",
+  "authors": [
+   "You-Jin Kim",
+   "Andrew D. Wilson",
+   "Jennifer Jacobs",
+   "Tobias Höllerer"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/1907.06796v1",
+  "title": "Instant Motion Tracking and Its Applications to Augmented Reality",
+  "authors": [
+   "Jianing Wei",
+   "Genzhi Ye",
+   "Tyler Mullen",
+   "Matthias Grundmann",
+   "Adel Ahmadyan",
+   "Tingbo Hou"
+  ],
+  "year": 2019
+ },
+ {
+  "id": "http://arxiv.org/abs/2102.11903v2",
+  "title": "Neural ranking models for document retrieval",
+  "authors": [
+   "Mohamed Trabelsi",
+   "Zhiyu Chen",
+   "Brian D. Davison",
+   "Jeff Heflin"
+  ],
+  "year": 2021
+ },
+ {
+  "id": "http://arxiv.org/abs/2501.17397v1",
+  "title": "Leveraging In-Context Learning and Retrieval-Augmented Generation for Automatic Question Generation in Educational Domains",
+  "authors": [
+   "Subhankar Maity",
+   "Aniket Deroy",
+   "Sudeshna Sarkar"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2503.01763v2",
+  "title": "Retrieval Models Aren't Tool-Savvy: Benchmarking Tool Retrieval for Large Language Models",
+  "authors": [
+   "Zhengliang Shi",
+   "Yuhan Wang",
+   "Lingyong Yan",
+   "Pengjie Ren",
+   "Shuaiqiang Wang",
+   "Dawei Yin",
+   "Zhaochun Ren"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2408.02152v3",
+  "title": "Generative Retrieval with Few-shot Indexing",
+  "authors": [
+   "Arian Askari",
+   "Chuan Meng",
+   "Mohammad Aliannejadi",
+   "Zhaochun Ren",
+   "Evangelos Kanoulas",
+   "Suzan Verberne"
+  ],
+  "year": 2024
+ },
+ {
+  "id": "http://arxiv.org/abs/2312.05708v1",
+  "title": "Context Tuning for Retrieval Augmented Generation",
+  "authors": [
+   "Raviteja Anantha",
+   "Tharun Bethi",
+   "Danil Vodianik",
+   "Srinivas Chappidi"
+  ],
+  "year": 2023
+ },
+ {
+  "id": "http://arxiv.org/abs/2507.08804v1",
+  "title": "Cognitive Dissonance Artificial Intelligence (CD-AI): The Mind at War with Itself. Harnessing Discomfort to Sharpen Critical Thinking",
+  "authors": [
+   "Delia Deliu"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2404.13892v2",
+  "title": "Retrieval-Augmented Audio Deepfake Detection",
+  "authors": [
+   "Zuheng Kang",
+   "Yayun He",
+   "Botao Zhao",
+   "Xiaoyang Qu",
+   "Junqing Peng",
+   "Jing Xiao",
+   "Jianzong Wang"
+  ],
+  "year": 2024
+ },
+ {
+  "id": "http://arxiv.org/abs/2603.09891v1",
+  "title": "Overview of the TREC 2025 Retrieval Augmented Generation (RAG) Track",
+  "authors": [
+   "Shivani Upadhyay",
+   "Nandan Thakur",
+   "Ronak Pradeep",
+   "Nick Craswell",
+   "Daniel Campos",
+   "Jimmy Lin"
+  ],
+  "year": 2026
+ },
+ {
+  "id": "http://arxiv.org/abs/2504.16770v1",
+  "title": "DeBiasMe: De-biasing Human-AI Interactions with Metacognitive AIED (AI in Education) Interventions",
+  "authors": [
+   "Chaeyeon Lim"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2606.07924v1",
+  "title": "Decoupling Semantics and Logic: A Training-Free Coarse-to-Fine Pipeline for Video Retrieval-Augmented Generation",
+  "authors": [
+   "Jiaxin Dai",
+   "Zehang Wei",
+   "Jiamin Yan",
+   "Xiang Xiang"
+  ],
+  "year": 2026
+ },
+ {
+  "id": "http://arxiv.org/abs/2403.15450v1",
+  "title": "Loops On Retrieval Augmented Generation (LoRAG)",
+  "authors": [
+   "Ayush Thakur",
+   "Rashmi Vashisth"
+  ],
+  "year": 2024
+ },
+ {
+  "id": "http://arxiv.org/abs/2406.15241v2",
+  "title": "Retrieval Augmented Zero-Shot Text Classification",
+  "authors": [
+   "Tassallah Abdullahi",
+   "Ritambhara Singh",
+   "Carsten Eickhoff"
+  ],
+  "year": 2024
+ },
+ {
+  "id": "http://arxiv.org/abs/2604.26649v1",
+  "title": "When to Retrieve During Reasoning: Adaptive Retrieval for Large Reasoning Models",
+  "authors": [
+   "Dongxin Guo",
+   "Jikun Wu",
+   "Siu Ming Yiu"
+  ],
+  "year": 2026
+ },
+ {
+  "id": "http://arxiv.org/abs/2111.13057v3",
+  "title": "Evaluating the Robustness of Retrieval Pipelines with Query Variation Generators",
+  "authors": [
+   "Gustavo Penha",
+   "Arthur Câmara",
+   "Claudia Hauff"
+  ],
+  "year": 2021
+ },
+ {
+  "id": "http://arxiv.org/abs/2501.14342v3",
+  "title": "Chain-of-Retrieval Augmented Generation",
+  "authors": [
+   "Liang Wang",
+   "Haonan Chen",
+   "Nan Yang",
+   "Xiaolong Huang",
+   "Zhicheng Dou",
+   "Furu Wei"
+  ],
+  "year": 2025
+ },
+ {
+  "id": "http://arxiv.org/abs/2407.04925v1",
+  "title": "RAMO: Retrieval-Augmented Generation for Enhancing MOOCs Recommendations",
+  "authors": [
+   "Jiarui Rao",
+   "Jionghao Lin"
+  ],
+  "year": 2024
+ },
+ {
+  "id": "http://arxiv.org/abs/1601.04605v1",
+  "title": "Dynamic Information Retrieval: Theoretical Framework and Application",
+  "authors": [
+   "Marc Sloan",
+   "Jun Wang"
+  ],
+  "year": 2016
+ }
+]

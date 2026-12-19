@@ -5,14 +5,17 @@ Wraps the simple pipeline in rag.py with two extra LLM-powered steps:
   2. RETRIEVE   — gather chunks for each sub-question
   3. GENERATE   — write a cited answer from the combined evidence
   4. CRITIQUE   — check the answer against the sources for unsupported claims
-
-Reuses retrieve(), build_prompt(), and _call_llm() from rag.py unchanged.
 """
 
 import json
 import re
+from itertools import zip_longest
 
-from rag import retrieve, _call_llm, LLMUnavailableError, QuotaExceededError, TOP_K
+from llm import CRITIC_MODEL, LLMError, call_llm
+from rag import (TOP_K, build_prompt, describe_sources, final_result, fit_to_budget,
+                 format_sources, normalise_citations, retrieve)
+
+MAX_SUB_QUESTIONS = 3
 
 
 # ---------- stage 1: decompose ----------
@@ -20,7 +23,7 @@ from rag import retrieve, _call_llm, LLMUnavailableError, QuotaExceededError, TO
 def decompose_question(question):
     """Ask the LLM to break a question into 1-3 focused sub-questions.
     Falls back to [question] if the question is simple or parsing fails."""
-    prompt = f"""Break the following question into 1 to 3 focused sub-questions that,
+    prompt = f"""Break the following question into 1 to {MAX_SUB_QUESTIONS} focused sub-questions that,
 answered together, would fully address it. If the question is already simple and
 atomic, return it unchanged as a single item.
 
@@ -29,117 +32,114 @@ Return ONLY a JSON array of strings, nothing else. Example: ["sub q 1", "sub q 2
 QUESTION: {question}
 
 JSON:"""
+    raw = call_llm(prompt, max_tokens=600)      # provider errors bubble up
+    # pull the JSON array out of the response (LLMs sometimes add prose)
+    match = re.search(r"\[.*\]", raw, re.DOTALL)
     try:
-        raw = _call_llm(prompt)
-        # pull the JSON array out of the response (LLMs sometimes add prose)
-        match = re.search(r"\[.*\]", raw, re.DOTALL)
-        if not match:
-            return [question]
-        subs = json.loads(match.group(0))
-        # sanity: must be a non-empty list of strings
-        subs = [s for s in subs if isinstance(s, str) and s.strip()]
-        return subs if subs else [question]
-    except (LLMUnavailableError, QuotaExceededError):
-        raise  # let quota/availability errors bubble up
-    except Exception:
-        # any parsing weirdness -> just use the original question
-        return [question]
+        items = json.loads(match.group(0)) if match else []
+    except ValueError:
+        items = []
+    # the prompt asks for at most 3, but only this code enforces it
+    unique = {}
+    for item in items:
+        if isinstance(item, str) and item.strip():
+            unique.setdefault(item.strip().casefold(), item.strip())
+    return list(unique.values())[:MAX_SUB_QUESTIONS] or [question]
 
 
 # ---------- stage 2: retrieve for each sub-question ----------
 
 def multi_retrieve(sub_questions, k=TOP_K):
-    """Retrieve chunks for each sub-question, dedup by chunk text."""
-    seen = set()
-    combined = []
-    for sq in sub_questions:
-        for chunk in retrieve(sq, k=k):
-            if chunk["text"] not in seen:
-                seen.add(chunk["text"])
-                combined.append(chunk)
-    return combined
+    """Retrieve chunks for each sub-question, dedup by chunk text.
 
-
-# ---------- stage 3: generate the answer ----------
-
-def generate_answer(question, chunks):
-    """Write a cited answer grounded in the combined chunks."""
-    context_blocks = []
-    for i, c in enumerate(chunks):
-        context_blocks.append(f"[Source {i+1}] (from: {c['title']})\n{c['text']}")
-    context = "\n\n".join(context_blocks)
-
-    prompt = f"""You are a research assistant. Answer the question using ONLY the sources
-below. If the sources don't contain enough information, say so honestly.
-Cite sources inline using [Source N].
-
-SOURCES:
-{context}
-
-QUESTION: {question}
-
-ANSWER:"""
-    return _call_llm(prompt)
+    Results are interleaved (best hit of each sub-question first), so trimming
+    to the context budget never drops a whole sub-question. Each chunk records
+    the indexes of the sub-questions that found it."""
+    combined = {}
+    for rank in zip_longest(*(retrieve(sq, k=k) for sq in sub_questions)):
+        for index, chunk in enumerate(rank):
+            if chunk is None:
+                continue
+            entry = combined.setdefault(chunk["text"], {**chunk, "sub_questions": []})
+            entry["sub_questions"].append(index)
+    return list(combined.values())
 
 
 # ---------- stage 4: critique ----------
 
+def _unverified(notes):
+    return {"supported": None, "notes": notes}
+
+
 def critique_answer(answer, chunks):
     """Second LLM pass: check the answer's claims against the sources.
-    Returns a dict with 'supported' (bool) and 'notes' (str)."""
-    context_blocks = []
-    for i, c in enumerate(chunks):
-        context_blocks.append(f"[Source {i+1}]\n{c['text']}")
-    context = "\n\n".join(context_blocks)
-
+    Returns {'supported': True/False/None, 'notes': str}. None means the check
+    did not produce a usable verdict. Never raises: a failed check must not
+    throw away an answer that has already been written."""
     prompt = f"""You are a fact-checker. Below is an ANSWER and the SOURCES it was
 based on. Check whether every claim in the answer is actually supported by the
-sources. 
+sources.
 
 Return ONLY a JSON object like:
 {{"supported": true/false, "notes": "brief explanation of any unsupported claims, or 'All claims supported.'"}}
 
 SOURCES:
-{context}
+{format_sources(chunks)}
 
 ANSWER:
 {answer}
 
 JSON:"""
     try:
-        raw = _call_llm(prompt)
-        match = re.search(r"\{.*\}", raw, re.DOTALL)
-        if not match:
-            return {"supported": None, "notes": "Could not parse critique."}
-        result = json.loads(match.group(0))
-        return {
-            "supported": result.get("supported"),
-            "notes": result.get("notes", ""),
-        }
-    except (LLMUnavailableError, QuotaExceededError):
-        raise
-    except Exception:
-        return {"supported": None, "notes": "Critique unavailable."}
+        raw = call_llm(prompt, model=CRITIC_MODEL, max_tokens=700)
+    except LLMError:
+        return _unverified("The checking step could not run.")
+    match = re.search(r"\{.*\}", raw, re.DOTALL)
+    try:
+        verdict = json.loads(match.group(0)) if match else {}
+    except ValueError:
+        verdict = {}
+    supported = verdict.get("supported")
+    if not isinstance(supported, bool):
+        return _unverified("The checking step gave no clear verdict.")
+    notes = verdict.get("notes")
+    if isinstance(notes, list):
+        notes = " ".join(str(n) for n in notes)
+    return {"supported": supported, "notes": notes if isinstance(notes, str) else ""}
 
 
 # ---------- the full agentic pipeline ----------
 
-def answer_question_agentic(question, k=TOP_K):
-    """Full agentic flow: decompose -> multi-retrieve -> generate -> critique."""
+def run_agent(question, k=TOP_K):
+    """Full agentic flow as a stream of events:
+    decompose -> multi-retrieve -> generate -> critique."""
+    yield {"type": "stage", "stage": "decompose"}
     sub_questions = decompose_question(question)
-    chunks = multi_retrieve(sub_questions, k=k)
-    answer = generate_answer(question, chunks)
-    critique = critique_answer(answer, chunks)
+    yield {"type": "sub_questions", "sub_questions": sub_questions}
 
-    return {
-        "query": question,
-        "sub_questions": sub_questions,
-        "answer": answer,
-        "verification": critique,
-        "sources": [
-            {"title": c["title"], "distance": c["distance"]} for c in chunks
-        ],
-    }
+    yield {"type": "stage", "stage": "retrieve"}
+    chunks = fit_to_budget(multi_retrieve(sub_questions, k=k))
+    sources = describe_sources(chunks)
+    yield {"type": "sources", "sources": sources}
+
+    yield {"type": "stage", "stage": "generate"}
+    answer, cited, invalid = normalise_citations(
+        call_llm(build_prompt(question, chunks)), len(chunks))
+    result = {"query": question, "sub_questions": sub_questions, "answer": answer,
+              "sources": sources, "cited": cited, "invalid_citations": invalid}
+    yield {"type": "answer", **result}
+
+    yield {"type": "stage", "stage": "critique"}
+    verification = critique_answer(answer, chunks)
+    if invalid and verification["supported"]:
+        # the model cited a source that was never retrieved
+        verification = {"supported": False,
+                        "notes": "The answer cites a source that does not exist."}
+    yield {"type": "result", **result, "verification": verification}
+
+
+def answer_question_agentic(question, k=TOP_K):
+    return final_result(run_agent(question, k))
 
 
 # quick terminal test: python src/agent.py your question here
