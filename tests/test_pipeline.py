@@ -82,3 +82,23 @@ def test_invented_citation_overrules_a_happy_critic():
     result = run_agent_with("x [Source 9]", '{"supported": true, "notes": ""}')
     assert result["invalid_citations"] == [9]
     assert result["verification"]["supported"] is False
+
+
+def test_passages_that_are_too_far_away_are_not_used():
+    near, far = {**chunk("near"), "distance": 0.1}, {**chunk("far"), "distance": 0.99}
+    with patch("rag.search", return_value=[near, far]):
+        assert rag.retrieve("q") == [near]
+
+
+def test_without_relevant_passages_the_model_is_not_asked_to_answer():
+    with patch("rag.retrieve", return_value=[]), patch("rag.call_llm") as llm:
+        result = rag.answer_question("best chocolate cake?")
+    assert result["answer"] == rag.NOTHING_FOUND and result["sources"] == []
+    llm.assert_not_called()
+
+    with patch("agent.retrieve", return_value=[]), \
+         patch("agent.call_llm", side_effect=['["q"]']) as llm:      # only splits the question
+        result = agent.answer_question_agentic("best chocolate cake?")
+    assert result["answer"] == rag.NOTHING_FOUND
+    assert result["verification"]["supported"] is None
+    assert llm.call_count == 1

@@ -1,41 +1,23 @@
-import sys
-import chromadb
-from sentence_transformers import SentenceTransformer
+"""Look at raw search results from the terminal: python src/search.py your question
 
-DB_DIR = "data/chroma"
-COLLECTION_NAME = "papers"
+Shows the nearest passages with their distance, including the ones beyond the
+relevance cutoff that the app would leave out.
+"""
+
+import sys
+
+from rag import MAX_DISTANCE, search
+
 
 def main():
     query = " ".join(sys.argv[1:])
     if not query:
         print("Usage: python src/search.py your question here")
         return
+    for i, chunk in enumerate(search(query, k=5), 1):
+        note = "" if chunk["distance"] <= MAX_DISTANCE else "  (too far, not used)"
+        print(f"\n[{i}] distance {chunk['distance']:.3f}{note}\n{chunk['title'][:90]}\n{chunk['text'][:350]}...")
 
-    # load the SAME model used for embedding — this is essential
-    model = SentenceTransformer("all-MiniLM-L6-v2")
-
-    client = chromadb.PersistentClient(path=DB_DIR)
-    collection = client.get_collection(COLLECTION_NAME)
-
-    # embed the query the same way the chunks were embedded
-    query_embedding = model.encode([query]).tolist()
-
-    # find the 3 closest chunks
-    results = collection.query(
-        query_embeddings=query_embedding,
-        n_results=3,
-    )
-
-    print(f"\nQuery: {query}\n")
-    print("=" * 60)
-    for i in range(len(results["documents"][0])):
-        doc = results["documents"][0][i]
-        meta = results["metadatas"][0][i]
-        distance = results["distances"][0][i]
-        print(f"\n[Result {i+1}] distance={distance:.3f}")
-        print(f"From: {meta['title'][:70]}")
-        print(f"Chunk: {doc[:350]}...")
-    print("\n" + "=" * 60)
 
 if __name__ == "__main__":
     main()

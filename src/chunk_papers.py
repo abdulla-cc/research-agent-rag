@@ -1,137 +1,176 @@
+"""Turn the full text in data/raw into passages small enough to embed.
+
+The embedding model reads 256 tokens and silently ignores the rest, so every
+passage is measured with the model's own tokenizer and kept below that.
+"""
+
+import glob
 import json
 import os
 import re
+import unicodedata
+from collections import Counter
+from functools import lru_cache
 
-RAW_DIR = "data/raw"
-OUT_DIR = "data/processed"
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAW_DIR = os.path.join(_ROOT, "data", "raw")
+OUT_DIR = os.path.join(_ROOT, "data", "processed")
 
-def fixed_size_chunks(text, chunk_words=500, overlap_words=50):
-    words = text.split()
-    chunks = []
-    start = 0
-    while start < len(words):
-        end = start + chunk_words
-        chunk = " ".join(words[start:end])
-        chunks.append(chunk)
-        start += chunk_words - overlap_words
-    return chunks
+# 200 leaves room for the paper title, which is embedded with each passage
+MAX_TOKENS = 200
+OVERLAP_TOKENS = 40
 
-def semantic_chunks(text, max_words=500):
-    clean = re.sub(r"\s+", " ", text).strip()
-    sentences = re.split(r"(?<=[.!?]) +(?=[A-Z])", clean)
-    chunks = []
-    current = ""
-    for sentence in sentences:
-        candidate = (current + " " + sentence).strip()
-        if len(candidate.split()) <= max_words:
-            current = candidate
-        else:
-            if current:
-                chunks.append(current)
-            current = sentence
+
+@lru_cache(maxsize=1)
+def _tokenizer():
+    from transformers import AutoTokenizer
+    return AutoTokenizer.from_pretrained("sentence-transformers/all-MiniLM-L6-v2")
+
+
+def count_tokens(text):
+    return len(_tokenizer().encode(text, add_special_tokens=False, verbose=False))
+
+
+# ---------- cleaning ----------
+
+_WORD = re.compile(r"[^\W\d_]+(?:-[^\W\d_]+)*")
+_LINE_BREAK_HYPHEN = re.compile(r"([^\W\d_]+)-[ \t]*\n\s*([^\W\d_]+)")
+
+
+def count_words(texts):
+    """How often each word, hyphenated or not, occurs inside a line."""
+    counts = Counter()
+    for text in texts:
+        counts.update(w.lower() for line in text.split("\n") for w in _WORD.findall(line))
+    return counts
+
+
+def clean_text(text, word_counts):
+    """Undo PDF artefacts: ligatures, the arXiv stamp, and words split across
+    lines. "aug-\\nmented" becomes "augmented", but "fine-\\ntuning" keeps its
+    hyphen if that is how the papers usually write it."""
+    text = unicodedata.normalize("NFKC", text)
+    text = re.sub(r"arXiv:\d{4}\.\d{4,5}(v\d+)?\s*\[[\w.-]+\]\s*\d{1,2} \w{3} \d{4}", " ", text)
+
+    def join(match):
+        left, right = match.groups()
+        hyphenated = f"{left}-{right}"
+        joined = left + right
+        keep = word_counts[hyphenated.lower()] > word_counts[joined.lower()]
+        return hyphenated if keep else joined
+
+    return re.sub(r"\s+", " ", _LINE_BREAK_HYPHEN.sub(join, text)).strip()
+
+
+_INTRODUCTION = re.compile(r"\b(?:1|I)\.?\s+I\s?NTRODUCTION\b", re.IGNORECASE)
+_ABSTRACT = re.compile(r"\bAbstract\b", re.IGNORECASE)
+
+
+def strip_front_matter(text):
+    """Drop the title page. Its useful part, the abstract, is indexed from the
+    arXiv record instead, where it has no author names or emails mixed in."""
+    start = _INTRODUCTION.search(text[:10_000]) or _ABSTRACT.search(text[:10_000])
+    return text[start.end():].strip() if start else text
+
+
+# ---------- splitting ----------
+
+def split_passages(text, max_tokens=MAX_TOKENS, overlap_tokens=OVERLAP_TOKENS, count=count_tokens):
+    """Pack whole sentences into passages of at most max_tokens. The last
+    sentences of a passage are repeated at the start of the next one, so a
+    point made across a boundary stays readable in at least one of them."""
+    pieces = []
+    for sentence in re.split(r"(?<=[.!?]) +(?=[A-Z])", text):
+        if not sentence.strip():
+            continue
+        size = count(sentence)
+        if size <= max_tokens:
+            pieces.append((sentence, size))
+            continue
+        # a "sentence" longer than a passage is usually a table or formula
+        words = sentence.split()
+        step = max(1, len(words) * max_tokens // size // 2)
+        for i in range(0, len(words), step):
+            piece = " ".join(words[i:i + step])
+            pieces.append((piece, count(piece)))
+
+    passages, current, total = [], [], 0
+    for piece, size in pieces:
+        if current and total + size > max_tokens:
+            passages.append(" ".join(p for p, _ in current))
+            while current and (total > overlap_tokens or total + size > max_tokens):
+                total -= current.pop(0)[1]
+        current.append((piece, size))
+        total += size
     if current:
-        chunks.append(current)
-    return chunks
-
-def looks_like_junk(chunk):
-    """Conservative junk detector. Returns (action, reason) where
-    action is one of: 'keep', 'drop', or 'trim_header'.
-    - 'drop': reference lists and mangled tables/figures
-    - 'trim_header': title-page chunks (keep title, cut author/email soup)
-    - 'keep': everything else"""
-
-    words = chunk.split()
-    n_words = len(words) if words else 1
-
-    # --- Signal: title-page / header (email density) ---
-    # body text essentially never contains email addresses; title
-    # pages contain several. this is a very clean separator.
-    emails = len(re.findall(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", chunk))
-    if emails >= 2:
-        return "trim_header", f"title-page ({emails} emails)"
-
-    # --- Signal 1: reference-list density ---
-    citation_brackets = len(re.findall(r"\[\d+\]", chunk))
-    year_refs = len(re.findall(r",\s*(19|20)\d{2}[.\s]", chunk))
-    ref_keywords = len(re.findall(r"\b(et al\.|pages|arXiv:|Proceedings|Journal|Conference)\b", chunk))
-    ref_score = citation_brackets + year_refs + ref_keywords
-    ref_density = ref_score / n_words
-
-    if ref_score >= 8 and ref_density >= 0.04:
-        return "drop", f"reference-list (score={ref_score}, density={ref_density:.3f})"
-
-    # --- Signal 2: low alphabetic ratio (table/figure soup) ---
-    letters = sum(c.isalpha() for c in chunk)
-    total = len(chunk)
-    alpha_ratio = letters / total if total else 0
-
-    if alpha_ratio < 0.55:
-        return "drop", f"table/figure soup (alpha_ratio={alpha_ratio:.2f})"
-
-    return "keep", ""
+        passages.append(" ".join(p for p, _ in current))
+    return passages
 
 
-def extract_title_from_header(chunk):
-    """Given a title-page chunk, keep just the leading title text
-    (up to the first email/affiliation clutter). Best-effort: we
-    take everything before the first email address, capped to a
-    reasonable length so we don't keep the whole author block."""
-    # cut at the first email address
-    m = re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", chunk)
-    head = chunk[:m.start()] if m else chunk
-    # also cap to first ~40 words as a safety net
-    head = " ".join(head.split()[:40]).strip()
-    return head
+# ---------- filtering ----------
+
+# Prose that cites papers is worth keeping, so in-text citations such as
+# "(Lewis et al., 2020)" and "[3, 4]" are removed before counting.
+_IN_TEXT_CITATION = re.compile(
+    r"\bet al\.?,?\s*\(?(?:19|20)\d{2}[a-z]?|\((?:19|20)\d{2}[a-z]?\)(?!\.)"
+    r"|(?:\[\d+(?:[,–-]\s*\d+)*\][,\s]*)+(?=[.,;)]|\s*[a-z])")
+_REFERENCE_SIGNS = re.compile(
+    r"\barXiv\b|\bdoi\b|\bpp\.|\bpages \d|\bIn:? Proc|\bProceedings\b|\bIn Advances\b|\bTransactions on\b"
+    r"|\bJournal of\b|\bInternational Conference\b|\bCoRR\b|\bet al\."
+    r"|[,.(]\s*(?:19|20)\d{2}[a-z]?\)?\.|\[\d+\]\s+[A-Z]"                          # "2021." and "[12] Smith"
+    r"|\b[A-Z]\.,? (?:and|&) |\b[A-Z][a-z]+, [A-Z]\.|\b[A-Z][a-z]+ [A-Z]\.,")      # author initials
+
+
+def looks_like_junk(passage):
+    """Return why a passage is worthless for answering questions, or ''."""
+    words = passage.split()
+    if len(words) < 15:
+        return "too short"
+    letters = sum(c.isalpha() for c in passage)
+    if letters / len(passage) < 0.6:
+        return "table or figure"
+    signs = len(_REFERENCE_SIGNS.findall(_IN_TEXT_CITATION.sub(" ", passage)))
+    if signs >= 4 and signs / len(words) >= 0.045:
+        return "reference list"
+    return ""
+
+
+def build_passages(paper, word_counts, **split_options):
+    """All passages for one paper, abstract first. Returns (kept, dropped)."""
+    body = strip_front_matter(clean_text(paper["full_text"] or "", word_counts))
+    abstract = " ".join(paper["summary"].split())
+    kept, dropped = split_passages(abstract, **split_options), []
+    for passage in split_passages(body, **split_options):
+        reason = looks_like_junk(passage)
+        if reason:
+            dropped.append((reason, passage))
+        else:
+            kept.append(passage)
+    return kept, dropped
+
+
+def load_raw_papers():
+    papers = []
+    for path in sorted(glob.glob(os.path.join(RAW_DIR, "*.json"))):
+        with open(path, encoding="utf-8") as f:
+            papers.append((os.path.basename(path), json.load(f)))
+    return papers
+
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
-    files = sorted(f for f in os.listdir(RAW_DIR) if f.endswith(".json"))
+    papers = load_raw_papers()
+    word_counts = count_words(p["full_text"] or "" for _, p in papers)
+    total, reasons = 0, Counter()
+    for filename, paper in papers:
+        passages, dropped = build_passages(paper, word_counts)
+        total += len(passages)
+        reasons.update(reason for reason, _ in dropped)
+        out = {"id": paper["id"], "title": " ".join(paper["title"].split()), "passages": passages}
+        with open(os.path.join(OUT_DIR, filename), "w", encoding="utf-8") as f:
+            json.dump(out, f, indent=1, ensure_ascii=False)
+    print(f"{len(papers)} papers, {total} passages kept, dropped: {dict(reasons)}")
 
-    total_kept = 0
-    total_dropped = 0
-    total_trimmed = 0
-
-    for filename in files:
-        path = os.path.join(RAW_DIR, filename)
-        with open(path, "r", encoding="utf-8") as f:
-            paper = json.load(f)
-
-        text = paper.get("full_text")
-        if not text:
-            continue
-
-        fixed = fixed_size_chunks(text)
-        raw_semantic = semantic_chunks(text)
-
-        # apply the conservative junk filter to semantic chunks
-        semantic = []
-        for c in raw_semantic:
-            action, reason = looks_like_junk(c)
-            if action == "drop":
-                total_dropped += 1
-            elif action == "trim_header":
-                title_text = extract_title_from_header(c)
-                if title_text:
-                    semantic.append(title_text)
-                    total_kept += 1
-                total_trimmed += 1
-            else:
-                semantic.append(c)
-                total_kept += 1
-
-        out = {
-            "id": paper["id"],
-            "title": paper["title"],
-            "fixed_chunks": fixed,
-            "semantic_chunks": semantic,
-        }
-
-        out_path = os.path.join(OUT_DIR, filename)
-        with open(out_path, "w", encoding="utf-8") as f:
-            json.dump(out, f, indent=2)
-
-    print(f"Chunked {len(files)} papers.")
-    print(f"Semantic chunks kept: {total_kept}, dropped: {total_dropped}, headers trimmed: {total_trimmed}")
 
 if __name__ == "__main__":
     main()

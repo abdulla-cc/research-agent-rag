@@ -6,7 +6,7 @@ A retrieval-augmented generation (RAG) system that answers questions about a cor
 
 ## What it does
 
-Ask a natural-language question → the system embeds it, retrieves the most relevant chunks from a vector database of ~900 paper chunks, and uses an LLM to generate an answer grounded *only* in those chunks, with inline `[Source N]` citations.
+Ask a natural-language question → the system embeds it, retrieves the most relevant passages from a vector database of ~3,800 passages, and uses an LLM to generate an answer grounded *only* in those passages, with inline `[Source N]` citations.
 
 It offers two pipelines:
 - **`/ask`** — fast single-shot RAG (retrieve once, answer)
@@ -16,7 +16,7 @@ In the web frontend these are the **Quick** and **Deep** modes. The answer sits 
 
 ## What it can do
 
-- Answer conceptual questions about retrieval-augmented generation, grounded in a curated corpus of ~60 arXiv papers (~900 chunks)
+- Answer conceptual questions about retrieval-augmented generation, grounded in a curated corpus of 60 arXiv papers (~3,800 passages)
 - Cite the specific sources each claim is drawn from, so answers are traceable
 - Break complex, multi-part questions into sub-questions for better retrieval coverage (agentic mode)
 - Flag when its own answer contains claims not supported by the retrieved sources (critic mode)
@@ -24,22 +24,21 @@ In the web frontend these are the **Quick** and **Deep** modes. The answer sits 
 
 ## What it can't do (current limitations)
 
-- **Only knows its corpus.** It can only answer from the ~60 ingested papers on RAG. Ask about an unrelated topic and it will correctly say the sources don't cover it — it is not a general-purpose chatbot.
-- **Retrieval quality varies with question specificity.** Broad questions ("what is RAG?") tend to match paper titles rather than explanatory passages; specific questions retrieve much better content. This is inherent to semantic search, not a bug.
+- **Only knows its corpus.** It can only answer from its 60 papers, most of them on RAG. If no passage is close enough to the question, it says so without asking the LLM. It is not a general-purpose chatbot.
 - **Answer quality is bounded by the LLM.** The demo runs on free-tier open-weight models (gpt-oss-20b to answer, gpt-oss-120b to check, via Groq).
-- **Much of the corpus text is not searchable yet.** Chunks are up to 500 words, but the embedding model only reads the first 256 tokens, so text later in a chunk is stored and never indexed. The title-page filter also drops many abstracts. Answers can therefore miss the best passage and cite a weaker one. Re-chunking is the next planned change.
-- **PDF extraction is imperfect.** Some figure/table-heavy papers extract as noisy text; a conservative filter removes most of it, but some noise remains.
+- **PDF extraction is imperfect.** Some figure/table-heavy papers extract as noisy text; a filter removes most of it, but some words stay glued together and some noise remains.
 - **No conversation memory.** Each question is answered independently — there is no multi-turn context or follow-up awareness.
 - **Free-tier hosting constraints.** The service sleeps after ~15 minutes idle (first request after waking takes 30–60s), and the LLM free tier has daily request limits suitable for a demo, not production traffic.
-- **Not evaluated with a formal benchmark.** Retrieval-quality claims (e.g. distance improvements after filtering) were measured on representative queries, not a large automated eval set.
+- **The benchmark is small and covers retrieval only.** It has 54 questions, and answer quality is not scored automatically.
+- **No page numbers.** The text was extracted without page boundaries, so a citation shows the passage but not its page.
 
 ## How the core pipeline works
 
 1. **Ingest** — pulls papers from the arXiv API and extracts full text from the PDFs
-2. **Chunk** — splits papers into semantic chunks (sentence-boundary aware), then filters out low-value content: reference lists, mangled tables/figures, and title-page headers
-3. **Embed & store** — embeds chunks with `all-MiniLM-L6-v2` and stores them in a Chroma vector database
-4. **Retrieve** — embeds the question and finds the nearest chunks by cosine distance
-5. **Generate** — passes retrieved chunks to the LLM with a grounding prompt that forbids answering beyond the sources
+2. **Chunk** — repairs PDF text, then packs whole sentences into passages of about 200 tokens with some overlap. The abstract comes from the arXiv record, and reference lists, number tables and title pages are dropped
+3. **Embed & store** — embeds each passage together with its paper's title, using `all-MiniLM-L6-v2`, and stores it in Chroma
+4. **Retrieve** — embeds the question, takes the 12 nearest passages by cosine distance, and drops any beyond a relevance cutoff
+5. **Generate** — passes those passages to the LLM with a grounding prompt that forbids answering beyond the sources
 
 ## Agentic pipeline (`/ask-agent`)
 
@@ -50,9 +49,27 @@ Wraps the core pipeline with two extra LLM-powered stages:
 
 Both stages degrade gracefully. Malformed sub-questions fall back to the original question, and a missing or malformed verdict is reported as "not checked" without losing the answer.
 
-## Retrieval-quality engineering
+## Retrieval quality
 
-Naive RAG retrieved a lot of junk (author names, emails, bibliography entries) that matched topically but carried no explanatory value. I built a conservative junk filter distinguishing three failure modes (reference lists via citation *density*, tables/figures via low alphabetic ratio, title pages via email detection), tuned to avoid dropping real content. Measured result: on a benchmark query, the top-match distance dropped from 0.71 to 0.44 after filtering.
+[`eval/questions.json`](eval/questions.json) holds 54 questions about 52 of the papers. Each is tied to a phrase copied from the paper that answers it, so a score does not depend on how the text is chunked. `python eval/evaluate.py` checks whether that phrase is in the passages sent to the LLM.
+
+The first index used chunks of up to 500 words. The embedding model reads 256 tokens and silently ignores the rest, so two thirds of the text was stored but never searchable. The current index was tuned on one half of the questions and scored on the other:
+
+| | Before | After |
+|---|---|---|
+| Answer reaches the LLM, tuning half (26) | 46% | 88% |
+| **Answer reaches the LLM, held-back half (26)** | **50%** | **88%** |
+| Right paper found, held-back half | 85% | 96% |
+| Off-topic questions stopped before the LLM (12) | 0 | 9 |
+
+What made the difference, and what didn't:
+
+- **Passages that fit the model.** They are measured with the model's own tokenizer, and the index build fails if one is too long. 200 tokens scored better than 120.
+- **Embedding the title with each passage** raised the tuning score from 73% to 88% at about the same prompt size.
+- **A filter that knows prose from bibliographies.** Counting every citation also threw away related-work paragraphs, so in-text citations are ignored before a passage is judged to be a reference list.
+- **Keyword search (BM25) was tried and left out.** Combined with the embeddings it ranked answers higher, but put at most one more tuning answer in front of the LLM.
+
+Two of the 54 questions are answers the old index got wrong. One is fixed. "How does Ragas measure faithfulness?" still misses its passage, and the answer describes a baseline from the Ragas paper instead of its method. The three off-topic questions that get through are about computing, such as quicksort, where some passage is always loosely related.
 
 ## Production features
 
@@ -62,8 +79,9 @@ Naive RAG retrieved a lot of junk (author names, emails, bibliography entries) t
 - **Rate limiting** — a custom per-IP sliding-window limiter caps requests to control cost/abuse, and reads the visitor's address from Render's proxy
 - **Graceful error handling** — every failure has a stable `code` and a message that never contains provider details
 - **Streaming** — `/ask/stream` reports each pipeline stage as it runs
+- **Read-only index** — the app opens a temporary copy, so running it never changes the index tracked in git
 - **Safe rendering** — model output is turned into DOM nodes, never HTML, so text from a PDF cannot inject markup
-- **Tests** — cover chunking, error mapping and retries, citation checks, critic verdicts, the API contract, the rate limiter, and Markdown rendering. None of them call a real LLM
+- **Tests** — cover chunking, building and opening the index, the relevance cutoff, error mapping and retries, citation checks, critic verdicts, the API contract, the rate limiter, and Markdown rendering. None of them call a real LLM
 
 ## Stack
 
@@ -102,7 +120,14 @@ Optional settings:
 | `MAX_CONTEXT_TOKENS` | `5000` | Most passage text to send in one prompt |
 | `CLIENT_IP_HEADER` | `cf-connecting-ip` on Render | Header holding the visitor's address. Only set one your proxy overwrites |
 
-If you change the corpus, also run `python src/build_paper_index.py` to refresh the paper details shown in the frontend.
+If you change the corpus, rebuild the index and check that the scores hold:
+
+```bash
+python src/chunk_papers.py         # data/raw -> data/processed
+python src/embed_chunks.py         # data/processed -> data/chroma (several minutes on a CPU)
+python src/build_paper_index.py    # paper details shown in the frontend
+python eval/evaluate.py
+```
 
 ## Running the tests
 

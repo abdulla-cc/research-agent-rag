@@ -14,6 +14,7 @@ const STAGES = {
     ['generate', 'Writing the answer'], ['critique', 'Checking the claims']],
 };
 
+let papers = [];         // every paper in the corpus
 let sources = [];        // sources of the answer on screen
 let running = null;      // AbortController of the question in flight
 let returnFocus = null;  // what to focus when the bottom sheet closes
@@ -52,7 +53,7 @@ function closeEvidence() {
   returnFocus?.focus();
 }
 
-function showCorpus(papers) {
+function showCorpus() {
   evidenceTitle.textContent = `${papers.length} papers you can ask about`;
   openButton.textContent = `See the ${papers.length} papers`;
   evidenceBody.replaceChildren(el('ul', { className: 'corpus' }, ...papers.map((p) =>
@@ -92,6 +93,7 @@ function paperNodes(list, cited) {
 
 // `cited` stays empty until the answer exists and we know which passages it used.
 function showEvidence(cited = []) {
+  if (!sources.length) return showCorpus();
   evidenceTitle.textContent = `${plural(sources.length, 'passage')} found`;
   openButton.textContent = `See ${plural(sources.length, 'passage')}`;
   const used = sources.filter((s) => cited.includes(s.number));
@@ -213,6 +215,7 @@ function showAnswer({ answer: markdown, cited }) {
 }
 
 function verdictFor({ verification, cited, invalid_citations: invalid }) {
+  if (!sources.length) return null;   // nothing relevant found: the answer says so itself
   if (verification?.supported === true) {
     return ['Checked: the passages support this answer.',
       cited.length ? '' : 'It does not say which passage supports which claim.'];
@@ -360,7 +363,7 @@ theme.addEventListener('click', () => {
   try { localStorage.theme = root.dataset.theme; } catch { /* private browsing: lasts for this page only */ }
 });
 
-fetch('/papers').then((r) => r.json()).then((papers) => { if (!sources.length) showCorpus(papers); })
+fetch('/papers').then((r) => r.json()).then((list) => { papers = list; if (!sources.length) showCorpus(); })
   .catch(() => { evidenceBody.textContent = 'The list of papers could not be loaded.'; });
 fetch('/ready').then((r) => {
   if (r.status === 503 && !running) {

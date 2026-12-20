@@ -13,7 +13,7 @@ from itertools import zip_longest
 
 from llm import CRITIC_MODEL, LLMError, call_llm
 from rag import (TOP_K, build_prompt, describe_sources, final_result, fit_to_budget,
-                 format_sources, normalise_citations, retrieve)
+                 format_sources, normalise_citations, nothing_found, retrieve)
 
 MAX_SUB_QUESTIONS = 3
 
@@ -121,6 +121,10 @@ def run_agent(question, k=TOP_K):
     chunks = fit_to_budget(multi_retrieve(sub_questions, k=k))
     sources = describe_sources(chunks)
     yield {"type": "sources", "sources": sources}
+    if not chunks:
+        yield {"type": "result", **nothing_found(question), "sub_questions": sub_questions,
+               "verification": _unverified("There was no answer to check.")}
+        return
 
     yield {"type": "stage", "stage": "generate"}
     answer, cited, invalid = normalise_citations(

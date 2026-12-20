@@ -1,0 +1,378 @@
+{
+ "questions": [
+  {
+   "question": "Why does retrieving image patches step by step avoid copying whole reference images?",
+   "paper": "2506.06962v3",
+   "evidence": "without overcommitting to entire reference images",
+   "split": "tune"
+  },
+  {
+   "question": "What kind of user study was run with people visiting an exhibition?",
+   "paper": "2504.13684v1",
+   "evidence": "we conducted a think-aloud study in an exhibition setting",
+   "split": "test"
+  },
+  {
+   "question": "What two dimensions does the idea of assistive augmentation cover?",
+   "paper": "2504.17204v1",
+   "evidence": "a paradigm that enhances human capabilities along two primary dimensions",
+   "split": "tune"
+  },
+  {
+   "question": "Why is grading the final written output not enough to measure someone's critical thinking?",
+   "paper": "2504.14689v1",
+   "evidence": "fail to measure whether individuals’ performed critical thinking has improved",
+   "split": "test"
+  },
+  {
+   "question": "Which work discusses Industry 4.0, smart robotics and optimising oil fields with AI?",
+   "paper": "2411.18583v1",
+   "evidence": "presents case studies like oil field production optimization",
+   "split": "tune"
+  },
+  {
+   "question": "What do the learned prototypes represent in the electronic health record model?",
+   "paper": "2605.12335v1",
+   "evidence": "serve as latent clinical centroids that organize a patient",
+   "split": "test"
+  },
+  {
+   "question": "How much does EVOR improve over DocPrompting?",
+   "paper": "2402.12317v2",
+   "evidence": "EVOR achieves 16.1% and 16.2% absolute gain",
+   "split": "tune"
+  },
+  {
+   "question": "Why is perplexity on a reference corpus a poor way to evaluate a RAG system?",
+   "paper": "2309.15217v2",
+   "evidence": "such evaluations are not always predictive of downstream performance",
+   "split": "test"
+  },
+  {
+   "question": "Does fine-tuning on music questions hurt contextual performance?",
+   "paper": "2507.23334v2",
+   "evidence": "contextual performance decreased by 5.5%",
+   "split": "tune"
+  },
+  {
+   "question": "What is the downside of dense vector search when a query needs exact terms?",
+   "paper": "2601.05264v1",
+   "evidence": "they may compromise precision for specialized queries",
+   "split": "test"
+  },
+  {
+   "question": "How does FAIR-RAG know what information is still missing?",
+   "paper": "2510.22344v1",
+   "evidence": "identify information gaps provides a precise, actionable signal",
+   "split": "tune"
+  },
+  {
+   "question": "Why are SEC 10-K filings hard for vector search?",
+   "paper": "2601.11863v1",
+   "evidence": "reuse language across companies and years",
+   "split": "test"
+  },
+  {
+   "question": "How can the position of a heading help when retrieving answers to complex questions?",
+   "paper": "1811.08772v1",
+   "evidence": "The benefits of including heading position information can extend",
+   "split": "tune"
+  },
+  {
+   "question": "Why does averaging the embeddings of document fragments weaken poisoned documents?",
+   "paper": "2512.24268v1",
+   "evidence": "reducing the influence of individual poisoned fragments",
+   "split": "test"
+  },
+  {
+   "question": "How are global and local search results ordered in IGMiRAG?",
+   "paper": "2602.07525v1",
+   "evidence": "ensuring global candidates retain priority",
+   "split": "tune"
+  },
+  {
+   "question": "Why do small chunks on their own lose important context?",
+   "paper": "2504.19754v1",
+   "evidence": "making it difficult to retrieve the right information",
+   "split": "test"
+  },
+  {
+   "question": "How can a system pick a good chunk combination without trying every order?",
+   "paper": "2411.00744v2",
+   "evidence": "strategically explores only a small subset of promising paths",
+   "split": "tune"
+  },
+  {
+   "question": "How is a replacement face generated when anonymising images for multimodal RAG?",
+   "paper": "2604.23584v1",
+   "evidence": "synthesizes the anonymized face from the replacement identity",
+   "split": "test"
+  },
+  {
+   "question": "Which query type reached 78% accuracy for top-10 retrieval?",
+   "paper": "2404.07220v2",
+   "evidence": "demonstrate the highest efficacy across all index types at 78% accuracy",
+   "split": "tune"
+  },
+  {
+   "question": "What happens to citations when a critical attention head is corrupted?",
+   "paper": "2606.28358v1",
+   "evidence": "corrupting them removes >60% of citation behavior",
+   "split": "test"
+  },
+  {
+   "question": "How were video summaries from different LLMs compared with those from GPT-4 Turbo?",
+   "paper": "2405.17706v1",
+   "evidence": "We compared these generated summaries using BERTScore",
+   "split": "tune"
+  },
+  {
+   "question": "What were the weaknesses of early expert systems built on hand-written rules?",
+   "paper": "2603.14541v1",
+   "evidence": "these systems were brittle, expensive to maintain",
+   "split": "test"
+  },
+  {
+   "question": "Why can't one round of retrieval answer a multi-hop question?",
+   "paper": "2404.14464v1",
+   "evidence": "highlights the necessity of iterative retrieval",
+   "split": "tune"
+  },
+  {
+   "question": "What information does the Quran dataset contain about each surah?",
+   "paper": "2503.16581v1",
+   "evidence": "including meaning, provenance of revelation, and historical context",
+   "split": "test"
+  },
+  {
+   "question": "Why is it impractical to index every short paragraph for dense retrieval?",
+   "paper": "2207.03030v1",
+   "evidence": "the memory requirement is determined by the number of passages",
+   "split": "tune"
+  },
+  {
+   "question": "What went wrong when reinforcement learning used only the small synthetic dataset?",
+   "paper": "2509.25716v1",
+   "evidence": "led to catastrophic forgetting",
+   "split": "test"
+  },
+  {
+   "question": "What happens in guided decoding when the planning set misses a relevant document?",
+   "paper": "2604.23396v1",
+   "evidence": "prefixes unsupported by planned documents receive no bonus",
+   "split": "tune"
+  },
+  {
+   "question": "Why toggle LoRA adapters instead of training retrieval and generation jointly?",
+   "paper": "2603.28554v3",
+   "evidence": "yielding generation with no degradation under greedy decoding",
+   "split": "test"
+  },
+  {
+   "question": "What are the drawbacks of using one agent for many kinds of database?",
+   "paper": "2412.05838v1",
+   "evidence": "demands that the agent be equipped with a comprehensive schema",
+   "split": "tune"
+  },
+  {
+   "question": "Is prompt engineering enough for extracting key information from business documents?",
+   "paper": "2405.20245v1",
+   "evidence": "prompt engineering only provides marginal gains",
+   "split": "test"
+  },
+  {
+   "question": "Why should an AI intervention leave people feeling they finished the task themselves?",
+   "paper": "2504.16021v1",
+   "evidence": "ensuring that users feel they have accomplished the task themselves",
+   "split": "tune"
+  },
+  {
+   "question": "How can RAG help a company when a key employee leaves?",
+   "paper": "2508.14066v1",
+   "evidence": "mitigating the risk of knowledge loss when key personnel leave",
+   "split": "test"
+  },
+  {
+   "question": "How is political content fact-checked with a chain of RAG?",
+   "paper": "2504.16883v1",
+   "evidence": "verification method to iteratively fact-check political content",
+   "split": "tune"
+  },
+  {
+   "question": "How are Vietnamese landmark names handled in video search queries?",
+   "paper": "2603.02888v1",
+   "evidence": "replaces the landmark name in the semantic query with a rich descriptive prompt",
+   "split": "test"
+  },
+  {
+   "question": "Which dataset was used as the seed for the instruction-following retrieval corpus?",
+   "paper": "2505.21439v1",
+   "evidence": "we utilize MS MARCO",
+   "split": "tune"
+  },
+  {
+   "question": "What learning rate was used to train dense retrieval for dialogue responses?",
+   "paper": "2301.05508v1",
+   "evidence": "The learning rate is 2e-5 and the weight decay is 0.01",
+   "split": "test"
+  },
+  {
+   "question": "Which metric for clarifying questions accounts for synonyms and word stems?",
+   "paper": "2601.11722v1",
+   "evidence": "METEOR accounts for synonym and stem matches",
+   "split": "tune"
+  },
+  {
+   "question": "How do VR headsets stop people from walking into walls?",
+   "paper": "2510.23840v1",
+   "evidence": "mark out surfaces of the physical layout of the home",
+   "split": "test"
+  },
+  {
+   "question": "How does mobile AR work out which way is up when placing an object?",
+   "paper": "1907.06796v1",
+   "evidence": "direction is observable, which yields a sensible initial orientation",
+   "split": "tune"
+  },
+  {
+   "question": "Why does BERT's CLS token carry a semantic matching signal?",
+   "paper": "2102.11903v2",
+   "evidence": "given that BERT is pretrained on the next-sentence prediction",
+   "split": "test"
+  },
+  {
+   "question": "Which model generates the questions in the educational question generation system?",
+   "paper": "2501.17397v1",
+   "evidence": "employs the BART architecture as its generative backbone",
+   "split": "tune"
+  },
+  {
+   "question": "How long are typical queries in the tool retrieval benchmark?",
+   "paper": "2503.01763v2",
+   "evidence": "typically containing fewer than 60 tokens",
+   "split": "test"
+  },
+  {
+   "question": "Why is one identifier per document not enough in few-shot generative retrieval?",
+   "paper": "2408.02152v3",
+   "evidence": "a document can be relevant to multiple diverse queries",
+   "split": "tune"
+  },
+  {
+   "question": "How could an AI built on cognitive dissonance help lawyers?",
+   "paper": "2507.08804v1",
+   "evidence": "requiring the rigorous construction and deconstruction of competing legal interpretations",
+   "split": "test"
+  },
+  {
+   "question": "What are the stages of a typical audio deepfake detection pipeline?",
+   "paper": "2404.13892v2",
+   "evidence": "features are then passed to the back-end classifier",
+   "split": "tune"
+  },
+  {
+   "question": "How was relevance judged automatically in the TREC 2025 RAG track?",
+   "paper": "2603.09891v1",
+   "evidence": "an ensemble of cutting-edge large language models",
+   "split": "test"
+  },
+  {
+   "question": "What happens in each pass of the LoRAG loop?",
+   "paper": "2403.15450v1",
+   "evidence": "denotes the updated set of relevant information based on the current output",
+   "split": "tune"
+  },
+  {
+   "question": "Why might a generative model pick a label the user never offered?",
+   "paper": "2406.15241v2",
+   "evidence": "might incorrectly predict Italian",
+   "split": "test"
+  },
+  {
+   "question": "Why is semantic entropy too expensive for deciding when to retrieve during reasoning?",
+   "paper": "2604.26649v1",
+   "evidence": "whereas semantic entropy or self-consistency cost",
+   "split": "tune"
+  },
+  {
+   "question": "Which ways of rewriting queries mostly produced invalid variations?",
+   "paper": "2111.13057v3",
+   "evidence": "fewer than 38% of query variations generated via WordNetSynSwap are valid",
+   "split": "test"
+  },
+  {
+   "question": "How did adding RAG change the course recommendations from GPT-3.5?",
+   "paper": "2407.04925v1",
+   "evidence": "varied according to the specific prompt template used by the retriever",
+   "split": "tune"
+  },
+  {
+   "question": "In dynamic retrieval for search sessions, what counts as a stage?",
+   "paper": "1601.04605v1",
+   "evidence": "each page of search represents a stage in our framework",
+   "split": "test"
+  },
+  {
+   "question": "How does Ragas measure faithfulness?",
+   "paper": "2309.15217v2",
+   "evidence": "we first use an LLM to extract a set of statements",
+   "split": "known_failure"
+  },
+  {
+   "question": "How does Blended RAG combine keyword and semantic search?",
+   "paper": "2404.07220v2",
+   "evidence": "we explored three distinct search strategies: keyword-based similarity search",
+   "split": "known_failure"
+  }
+ ],
+ "off_topic": [
+  {
+   "question": "What is the capital of France?",
+   "split": "tune"
+  },
+  {
+   "question": "What is the best recipe for chocolate cake?",
+   "split": "test"
+  },
+  {
+   "question": "How do I fix a leaking tap?",
+   "split": "tune"
+  },
+  {
+   "question": "Who won the 2022 World Cup?",
+   "split": "test"
+  },
+  {
+   "question": "How do I renew my passport?",
+   "split": "tune"
+  },
+  {
+   "question": "What are the symptoms of appendicitis?",
+   "split": "test"
+  },
+  {
+   "question": "How does AlphaFold predict protein structures?",
+   "split": "tune"
+  },
+  {
+   "question": "How do I set up a Kubernetes cluster?",
+   "split": "test"
+  },
+  {
+   "question": "What causes inflation to rise?",
+   "split": "tune"
+  },
+  {
+   "question": "How do convolutional networks detect objects in images?",
+   "split": "test"
+  },
+  {
+   "question": "What is the time complexity of quicksort?",
+   "split": "tune"
+  },
+  {
+   "question": "How does proof of stake work in Ethereum?",
+   "split": "test"
+  }
+ ]
+}

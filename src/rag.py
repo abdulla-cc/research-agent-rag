@@ -4,9 +4,12 @@ Pipelines are generators of events so the API can stream real progress. The
 last event is always {"type": "result", ...} holding the full response.
 """
 
+import atexit
 import json
 import os
 import re
+import shutil
+import tempfile
 from functools import lru_cache
 
 from llm import call_llm
@@ -19,7 +22,9 @@ DB_DIR = os.path.join(_PROJECT_ROOT, "data", "chroma")
 PAPERS_FILE = os.path.join(_PROJECT_ROOT, "data", "papers.json")
 COLLECTION_NAME = "papers"
 EMBED_MODEL = "all-MiniLM-L6-v2"
-TOP_K = 5
+# Both chosen with eval/evaluate.py, on its tuning questions only
+TOP_K = 12
+MAX_DISTANCE = 0.70     # cosine distance; unrelated questions mostly start at 0.75
 # Prompt + answer must fit the provider's tokens-per-minute limit (8,000 on
 # Groq's free tier), so the passages get a share of it rather than all of it.
 MAX_CONTEXT_TOKENS = int(os.environ.get("MAX_CONTEXT_TOKENS", "5000"))
@@ -35,8 +40,21 @@ def get_embedder():
 
 @lru_cache(maxsize=1)
 def get_collection():
+    """Open a private copy of the index. Chroma writes to its files even when
+    it only answers queries, which would change the copy tracked in git."""
     import chromadb
-    return chromadb.PersistentClient(path=DB_DIR).get_collection(COLLECTION_NAME)
+    if not os.path.isdir(DB_DIR):
+        raise FileNotFoundError(f"No index in {DB_DIR}. Build it with src/embed_chunks.py.")
+    folder = tempfile.mkdtemp(prefix="research-agent-index-")
+    shutil.copytree(DB_DIR, folder, dirs_exist_ok=True)
+    client = chromadb.PersistentClient(path=folder)
+
+    def clean_up():
+        client.close()      # Windows cannot delete files that are still open
+        shutil.rmtree(folder, ignore_errors=True)
+
+    atexit.register(clean_up)
+    return client.get_collection(COLLECTION_NAME)
 
 
 @lru_cache(maxsize=1)
@@ -46,8 +64,8 @@ def get_papers():
         return {p["id"]: p for p in json.load(f)}
 
 
-def retrieve(query, k=TOP_K):
-    """Embed the query and return the k most relevant chunks + metadata."""
+def search(query, k=TOP_K):
+    """Embed the query and return the k nearest chunks, however far they are."""
     query_embedding = get_embedder().encode([query]).tolist()
     results = get_collection().query(query_embeddings=query_embedding, n_results=k)
     return [
@@ -55,6 +73,12 @@ def retrieve(query, k=TOP_K):
         for text, meta, distance in zip(
             results["documents"][0], results["metadatas"][0], results["distances"][0])
     ]
+
+
+def retrieve(query, k=TOP_K):
+    """The k nearest chunks that are close enough to be about the question.
+    Empty when the papers don't cover it."""
+    return [c for c in search(query, k) if c["distance"] <= MAX_DISTANCE]
 
 
 def fit_to_budget(chunks, max_tokens=None):
@@ -134,12 +158,26 @@ def describe_sources(chunks):
     return sources
 
 
+NOTHING_FOUND = ("None of the papers has a passage close enough to this question to answer from. "
+                 "Try other words, or ask about retrieval-augmented generation.")
+
+
+def nothing_found(query):
+    """The result when no passage is relevant. The LLM is not asked, because
+    without sources it could only make something up."""
+    return {"query": query, "answer": NOTHING_FOUND, "sources": [],
+            "cited": [], "invalid_citations": []}
+
+
 def run_pipeline(query, k=TOP_K):
     """Single-shot RAG as a stream of events: retrieve -> generate."""
     yield {"type": "stage", "stage": "retrieve"}
     chunks = fit_to_budget(retrieve(query, k))
     sources = describe_sources(chunks)
     yield {"type": "sources", "sources": sources}
+    if not chunks:
+        yield {"type": "result", **nothing_found(query)}
+        return
 
     yield {"type": "stage", "stage": "generate"}
     answer, cited, invalid = normalise_citations(
